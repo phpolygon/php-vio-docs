@@ -19,6 +19,16 @@ Load a TTF font file and create a font atlas.
 ```php
 $ui = vio_font($ctx, __DIR__ . '/Inter.ttf', 32.0, 1.0, ['sdf' => true]);
 ```
+
+- `'em_size' => true` – rasterize the glyphs per em (`$size * $scale` pixels = 1 em), the size the HarfBuzz advances are laid out with. By default the shaped path rasterizes per pixel height (hhea ascender − descender = `$size`), so a font whose ascender − descender exceeds its unitsPerEm gets glyphs smaller than their advances (Inter 83 %, Noto Sans CJK 69 %, Noto Sans Arabic about half): text looks letter-spaced and Arabic does not join. Since v2.46.0
+
+With `'em_size'`, advances, measured widths, wrapping and the first baseline stay as they are. The glyphs, and with them the single-line height of `vio_text_measure()`, grow to match. The natural line height (multi-line text, vertical column pitch) grows to the font's own ascender − descender + line gap per em (Inter 1.21 × size, Noto Sans CJK 1.45, Noto Sans Arabic 2.1); the `line_height` option of [`vio_text()`](#vio-text) overrides it. Atlases may be a step larger. It works for coverage and SDF atlases and needs the HarfBuzz build; fonts from [`vio_font_load_async()`](#vio-font-load-async) have no shaping and ignore it. The default is unchanged.
+
+```php
+$em = defined('VIO_HAS_FONT_EM_SIZE') && VIO_HAS_FONT_EM_SIZE;
+$ui = vio_font($ctx, __DIR__ . '/Inter.ttf', 16.0, 1.0, $em ? ['em_size' => true] : null);
+```
+
 With HarfBuzz shaping (`VIO_HAS_SHAPING === 1`) the atlas is keyed by glyph index and fills on demand on every backend: `vio_text` rasterizes new glyphs and uploads only the rectangle they dirtied, `vio_text_measure` rasterizes nothing ([`vio_font_info()`](#vio-font-info)). Without HarfBuzz the legacy path packs a 4096 × 4096 stb_truetype atlas with these Unicode ranges up front:
 
 | Range | Description | Approx. Glyphs |
@@ -115,10 +125,11 @@ $font = vio_font_has_glyph($latin, mb_ord('Ж')) ? $latin : $cyrillicFallback;
 array|false vio_font_info(VioFont $font)
 ```
 
-The glyph atlas of a font: `['glyphs' => int, 'rasterized' => int, 'atlas_size' => int, 'lazy' => bool]`
+The glyph atlas of a font: `['glyphs' => int, 'rasterized' => int, 'atlas_size' => int, 'lazy' => bool, 'sdf' => int, 'em_size' => bool]`
 – `glyphs` in the face (legacy path: packed codepoints), `rasterized` glyphs in the atlas so far,
 `atlas_size` the side in pixels, `lazy` whether the atlas fills on demand (HarfBuzz builds, every
-backend). `false` for an invalid font.
+backend), `sdf` the distance-field spread in atlas pixels (`0` = coverage atlas), `em_size` whether the
+glyphs are rasterized per em ([`vio_font()`](#vio-font), since v2.46.0). `false` for an invalid font.
 
 ## vio_font_load_async
 
