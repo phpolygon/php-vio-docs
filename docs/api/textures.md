@@ -36,6 +36,30 @@ Create a texture from a file or raw pixel data.
 | `format` | int | `VIO_FORMAT_RGBA8` | Or `VIO_FORMAT_BC1` / `BC3` / `BC4` / `BC5` / `BC7` for block-compressed `data` (`VIO_FEATURE_TEXTURE_COMPRESSION_BC`), `VIO_FORMAT_ASTC_*` (`VIO_FEATURE_TEXTURE_COMPRESSION_ASTC`) |
 | `layers` | int | `1` | > 1: 2D texture array for `sampler2DArray` (`VIO_FEATURE_TEXTURE_ARRAY`) |
 | `mip_levels` | int | – | Levels already contained in `data`: level-major, the layers consecutive inside a level, images tightly packed (the KTX2 layout) |
+| `srgb` | bool | `false` | The colour channels are sRGB encoded ([sRGB textures](#srgb-textures)) |
+
+### sRGB textures
+
+Colour images (albedo, UI art) are usually sRGB encoded. With `'srgb' => true` the texture gets a
+native sRGB format: the sampler returns linear values, alpha stays as it is, and generated mips are
+filtered in linear space. The option is off by default, so existing content looks as before. Use it
+only where the shader works in linear light and encodes its output; data textures (normals,
+roughness, masks) stay without it.
+
+- `vio_texture()`: `file` or `data`, also with `layers`, `mip_levels` and the BC1 / BC3 / BC7 /
+  ASTC formats. BC4, BC5 and `storage` have no sRGB variant and are refused.
+- `vio_texture_ktx2()`: honours an `_SRGB` container format. A UNORM container stays linear.
+  sRGB cubemap and 3D files are refused with the option.
+- `vio_texture_load_async()`: the poll result carries `'srgb' => true` for `vio_texture()`.
+- `vio_texture_update()` takes sRGB-encoded bytes.
+
+Probe with `vio_supports_feature($ctx, VIO_FEATURE_TEXTURE_SRGB)`: OpenGL, D3D11, D3D12, Vulkan and
+Metal report it (the Metal path has not been run on a Mac yet). On D3D12 the mips of sRGB textures
+are built on the CPU, so calling `vio_generate_mipmaps()` on them every frame is expensive there.
+
+```php
+$albedo = vio_texture($ctx, ['file' => 'rock.png', 'mipmaps' => true, 'srgb' => true]);
+```
 
 ### Filter Constants
 
@@ -100,7 +124,7 @@ VioTexture|VioCubemap|false vio_texture_ktx2(VioContext $context, string $bytes,
 Create a texture from a KTX2 container held in memory. The stored mip chain is uploaded as-is.
 
 - **2D and 2D-array** files in R8, RGBA8, BC1 / BC3 / BC4 / BC5 / BC7 return a `VioTexture`.
-  sRGB variants load as UNORM; supercompressed files are not supported.
+  sRGB variants load as UNORM unless `srgb` is set; supercompressed files are not supported.
 - A **cubemap** file (faceCount 6) returns a `VioCubemap`, a **3D** file (pixelDepth > 1) a 3D
   `VioTexture` – both uncompressed (RGBA8; R8 expands to grey), the base level is `mip_offset`; a
   cube with more levels gets its chain rebuilt.
@@ -112,6 +136,7 @@ Create a texture from a KTX2 container held in memory. The stored mip chain is u
 | `wrap` | `VIO_WRAP_REPEAT` | Texture wrapping |
 | `anisotropy` | – | 1–16 |
 | `mipmaps` | `false` | Generate a chain for a single-level uncompressed file |
+| `srgb` | `false` | Honour an `_SRGB` container format ([sRGB textures](#srgb-textures)) |
 
 Returns `false` with a warning for unsupported containers or formats. Block-compressed files need
 `VIO_FEATURE_TEXTURE_COMPRESSION_BC`, arrays `VIO_FEATURE_TEXTURE_ARRAY`; both are reported by
@@ -163,10 +188,11 @@ Mip chains of textures and cubemaps can be (re)built with [`vio_generate_mipmaps
 ## vio_texture_load_async
 
 ```php
-mixed vio_texture_load_async(string $path)
+mixed vio_texture_load_async(string $path, array $options = [])
 ```
 
 Start loading a texture file asynchronously in a background thread. Returns an opaque handle.
+`['srgb' => true]` adds `'srgb' => true` to the poll result, which `vio_texture()` takes as is.
 
 ## vio_texture_load_poll
 
@@ -179,7 +205,7 @@ Poll the status of an async texture load.
 **Returns:**
 - `null` – Still loading
 - `false` – Load failed
-- `array` – Load complete: `["width" => int, "height" => int, "data" => string]`
+- `array` – Load complete: `["width" => int, "height" => int, "data" => string]`, plus `"srgb" => true` when requested
 
 ```php
 $handle = vio_texture_load_async("large_texture.png");
