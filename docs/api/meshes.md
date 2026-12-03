@@ -14,9 +14,10 @@ Create a mesh from vertex data.
 
 | Key | Type | Required | Description |
 |---|---|---|---|
-| `vertices` | float[] | Yes | Flat array of vertex data |
+| `vertices` | float[] \| string | Yes | Flat vertex data, or packed float32 ([raw strings](#raw-strings)) |
 | `layout` | array | Yes | Vertex attribute layout |
-| `indices` | int[] | No | Index buffer data |
+| `indices` | int[] \| string | No | Index buffer data, or packed uint16 / uint32 |
+| `index_type` | int | No | Index width, see [Indices](#indices) and [raw strings](#raw-strings) |
 | `topology` | int | No | Primitive topology (default: `VIO_TRIANGLES`) |
 
 ### Layout Format
@@ -59,9 +60,30 @@ path; see [Vertex Formats](/api/constants#vertex-formats)).
 
 ### Indices
 
-`indices` are stored as uint16 when every index is < 65536 (half the index bandwidth), otherwise as
+An `indices` array is stored as uint16 when every index is < 65536 (half the index bandwidth), otherwise as
 uint32 – on every backend. `'index_type' => VIO_INDEX_UINT32` forces 32-bit indices.
 `'adjacency' => true` builds `VIO_TRIANGLES_ADJACENCY` indices for geometry shaders.
+
+### Raw strings
+
+`vertices` and `indices` can be binary strings instead of arrays. A mesh that is already baked
+(a streamed cell, a cache file) then goes to the GPU without building PHP arrays.
+
+- `vertices`: packed little-endian float32 (`pack('g*', ...)`), interleaved as `layout` says. The
+  length must hold whole vertices.
+- `indices`: packed little-endian uint16 (`pack('v*', ...)`) or uint32 (`pack('V*', ...)`).
+  `index_type` declares the width, `VIO_INDEX_UINT16` or `VIO_INDEX_UINT32` (default). The width is
+  kept, and every index is checked against the vertex count.
+- The two forms can be mixed. A bad length, width or index returns `false` with a warning.
+
+```php
+$mesh = vio_mesh($ctx, [
+    'vertices'   => pack('g*', -1, -1, 0,  1, -1, 0,  0, 1, 0),
+    'indices'    => pack('v*', 0, 1, 2),
+    'index_type' => VIO_INDEX_UINT16,
+    'layout'     => [VIO_FLOAT3],
+]);
+```
 
 ## vio_mesh_index_bytes
 
