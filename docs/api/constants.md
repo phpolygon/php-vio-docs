@@ -328,6 +328,7 @@ The block-compressed formats are texture formats (`vio_texture(['format' => …]
 | Constant | Value | Description |
 |---|---|---|
 | `VIO_HAS_SHAPING` | 0 / 1 | 1 when the extension was built with HarfBuzz text shaping (`--with-harfbuzz`) |
+| `VIO_HAS_FONT_EM_SIZE` | 0 / 1 | 1 when [`vio_font()`](/api/fonts#vio-font) honours `'em_size' => true`; 0 without HarfBuzz, undefined before v2.46.0 |
 
 ## Native Upscalers
 
