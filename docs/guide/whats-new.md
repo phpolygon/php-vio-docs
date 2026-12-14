@@ -1,6 +1,6 @@
 # What's New
 
-This documentation describes **php-vio v2.51.0** (2026-12-14). The full commit-level history is in
+This documentation describes **php-vio v2.51.1** (2026-12-14). The full commit-level history is in
 [`CHANGELOG.md`](https://github.com/phpolygon/php-vio/blob/main/CHANGELOG.md). Releases ship binaries for
 Linux x86_64/arm64, macOS arm64 and Windows x64 (ts + nts) on the
 [Releases](https://github.com/phpolygon/php-vio/releases) page.
@@ -9,6 +9,11 @@ Linux x86_64/arm64, macOS arm64 and Windows x64 (ts + nts) on the
 
 Intel Macs (macOS x86_64) are deprecated. v2.50.4 is the last release with a binary for them; later
 releases have none, and CI no longer builds or tests them. Building from source is untested and unsupported.
+
+## 2.51.1
+
+- **static:** keep stb_image private to vio
+- **build:** optimise the Windows DLL across translation units
 
 ## 2.51.0
 
