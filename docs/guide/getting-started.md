@@ -2,6 +2,12 @@
 
 ## Installation
 
+::: warning Intel Macs (macOS x86_64) are deprecated
+Prebuilt binaries for Intel Macs are removed: [v2.50.4](https://github.com/phpolygon/php-vio/releases/tag/v2.50.4) is the last release that has one.
+CI no longer builds or tests them. Building from source there (`pie install` falls back to it) is untested and unsupported.
+The macOS instructions below are meant for Apple Silicon.
+:::
+
 ### macOS (Homebrew + PHP 8.5)
 
 ```bash
