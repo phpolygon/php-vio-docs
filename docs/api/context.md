@@ -6,6 +6,10 @@ The `VioContext` is the central object in php-vio. It represents a GPU context, 
 
 Create a new rendering context.
 
+Only one context per GPU backend can be alive at a time: while one is, another `vio_create()` for that
+backend returns `false` with a warning (since 2.51.0). Call [`vio_destroy()`](#vio-destroy) first, or open
+another window with `vio_window()`.
+
 ```php
 VioContext|false vio_create(string $backend = "auto", array $options = [])
 ```
