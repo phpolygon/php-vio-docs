@@ -1,9 +1,89 @@
 # What's New
 
-This documentation describes **php-vio v2.44.1** (2026-11-11). The full commit-level history is in
-[`CHANGELOG.md`](https://github.com/phpolygon/php-vio/blob/main/CHANGELOG.md); every release ships
-binaries for Linux x86_64/arm64, macOS x86_64/arm64 and Windows x64 (ts + nts) on the
+This documentation describes **php-vio v2.50.4** (2026-12-11). The full commit-level history is in
+[`CHANGELOG.md`](https://github.com/phpolygon/php-vio/blob/main/CHANGELOG.md). Releases ship binaries for
+Linux x86_64/arm64, macOS arm64 and Windows x64 (ts + nts) on the
 [Releases](https://github.com/phpolygon/php-vio/releases) page.
+
+## Intel Macs: deprecated, binaries removed
+
+Intel Macs (macOS x86_64) are deprecated. v2.50.4 is the last release with a binary for them; later
+releases have none, and CI no longer builds or tests them. Building from source is untested and unsupported.
+
+## 2.50.4
+
+- `vio_audio_play()` accepts `null` for its options.
+- Vulkan: `vio_adapters()` lists MoltenVK devices on macOS.
+
+## 2.50.3
+
+- **Stub documentation** – every public function has a complete docblock (parameters, option keys with
+  types and defaults, return values, failures), checked against the implementation.
+
+## 2.50.2
+
+- D3D12: a frame with very many draws no longer overwrites the constants of the frame still in flight.
+
+## 2.50.1
+
+- Win32 webview: an answer that changes the cookies no longer stalls for ten seconds.
+
+## 2.50.0
+
+- **Answer webview requests later** – a scheme callback may return `null` and finish the request with
+  `vio_webview_respond()`, for example from a worker thread that wakes the event loop with `vio_wake()`.
+
+## 2.49.0
+
+- **System webview on Windows** (WebView2), so the webview now exists on Windows, macOS and Linux. On
+  Windows an answer reaches the page only when PHP has finished it, so endless streams are not possible there.
+
+## 2.48.2
+
+- D3D11 / D3D12: freed textures, buffers and shaders release their GPU objects.
+
+## 2.48.1
+
+- Vulkan: a freed `VioMesh` releases its buffers.
+
+## 2.48.0
+
+- **Raw mesh data** – [`vio_mesh()`](/api/meshes) takes packed strings for `vertices` and `indices`.
+- **sRGB textures** – `'srgb' => true` creates a native sRGB texture that samples linear values
+  (`VIO_FEATURE_TEXTURE_SRGB`), see [Textures](/api/textures). Untested on Metal.
+
+## 2.47.1
+
+- D3D11 / D3D12: a freed `VioMesh` releases its GPU buffers (streamed worlds no longer grow VRAM).
+
+## 2.47.0
+
+- **Depth storage targets** (`VIO_FEATURE_DEPTH_STORAGE`, D3D12) – `'depth_only' => true, 'storage' => true`
+  lets a compute kernel read and write the depth buffer.
+- **Agility SDK 1.621 and Shader Model 6.10** on D3D12; Shader Model 6.10 is reported as `610`.
+
+## 2.46.0
+
+- **Per-em glyph raster** – [`vio_font(…, ['em_size' => true])`](/api/fonts) draws shaped text at the size
+  HarfBuzz lays it out with, so letters are no longer spaced apart and Arabic joins. The default is unchanged.
+
+## 2.45.1 – 2.45.4
+
+- Builds against PHP 8.6.
+- D3D12: shaders reading more than 16 texture registers no longer exhaust the sampler heap.
+- `vio_font()` refuses files that are not TrueType or OpenType fonts instead of crashing.
+- Metal: render target views no longer use up the texture slots.
+
+## 2.45.0
+
+- **System webview** on macOS and Linux (WPE WebKit or WebKitGTK) – `vio_webview()` shows a web view inside a
+  vio window; custom URL schemes are answered by a PHP callback in the same process, with a JavaScript bridge,
+  streamed answers, cookies and redirects.
+
+## 2.44.2
+
+- OpenGL: shaders whose stages happen to share an internal id link again.
+- macOS: holding a key repeats it again instead of opening the accent picker.
 
 ## 2.44.1
 

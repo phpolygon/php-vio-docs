@@ -57,6 +57,8 @@ Several windows, menus, file dialogs, notifications, a tray icon, file drop, IME
 | Linux | ✅ | ✅ | – | – |
 | Windows | ✅ | ✅ | – | ✅ |
 
+macOS means Apple Silicon. Intel Macs (x86_64) are deprecated: no prebuilt binaries after v2.50.4 and no CI builds, see [Getting Started](/guide/getting-started).
+
 ## Requirements
 
 - PHP 8.5 or later

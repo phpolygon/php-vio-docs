@@ -1,0 +1,54 @@
+name: Keep What's New current
+
+# Adds every php-vio release that What's New does not list yet, then deploys the site.
+# php-vio's releases are public, so no secret is needed. To run it right after a release:
+#   gh workflow run whats-new.yml --repo phpolygon/php-vio-docs
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [php-vio-release]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: whats-new
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Add missing releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/whats-new.mjs
+
+      - name: Build, commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- docs/guide/whats-new.md; then
+            exit 0
+          fi
+          npm ci
+          npm run build
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'docs: add new php-vio releases to What'\''s New' -- docs/guide/whats-new.md
+          git push origin main
+          # A push made with the workflow token does not trigger other workflows.
+          gh workflow run deploy.yml --ref main
