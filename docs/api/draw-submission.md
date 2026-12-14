@@ -1,8 +1,10 @@
 # Batches, Bundles & Indirect Draws
 
-Three ways to cut the CPU cost of submitting many draws:
+Ways to cut the CPU cost of submitting many draws:
 
 - **`vio_submit_batch()`** – an ordered list of draws in a single PHP → C call.
+- **`vio_submit_packed()`** – the same as a binary list, without per-draw PHP values.
+- **Instance buffers** – instance data that stays on the GPU between frames.
 - **Bundles** – record a static draw sequence once and play it every frame; backends with a native
   recording replay the recorded commands.
 - **Indirect draws** – the draw arguments live in a GPU buffer, typically written by a compute pass
@@ -22,8 +24,15 @@ Record an ordered list of draws in one call. Each element is:
     'pipeline' => VioPipeline,             // optional; bound only when it changes
     'textures' => [slot => VioTexture],    // optional
     'uniforms' => ['u_name' => value],     // optional; per-draw uniform deltas
+    'instance_count' => int,               // optional; draws that many instances
+    'instances'      => string|array|VioInstanceBuffer,  // packed mat4s or a persistent buffer;
+                                           // with a count and without it: the bound storage buffer
+    'first_instance' => int,               // optional; instances skipped in 'instances'
 ]
 ```
+
+The instance keys need `VIO_FEATURE_PACKED_SUBMIT` (php-vio 2.51.0); before that a record drew one
+instance whatever it said.
 
 Records are applied strictly in array order, so the bound shader's uniform state ends up
 byte-identical to calling `vio_bind_pipeline()` / `vio_bind_texture()` / `vio_set_uniforms()` /
@@ -39,6 +48,57 @@ foreach ($objects as $o) {
 vio_begin($ctx);
 vio_submit_batch($ctx, $draws);
 vio_end($ctx);
+```
+
+## vio_uniform_set
+
+```php
+VioUniformSet|false vio_uniform_set(VioContext $context, array $uniforms)
+```
+
+Prepare an `['u_name' => value]` array once for `vio_submit_packed()`. Values are what `vio_set_uniform()`
+takes: int, float, or an array of 1 to 16 numbers. An int that names a sampler is its texture unit.
+
+## vio_submit_packed
+
+```php
+int vio_submit_packed(VioContext $context, string $list, array $tables)
+```
+
+Draw a whole list of draws in one PHP → C call. `$list` is a little-endian binary string: a 16-byte header,
+one 56-byte record per draw and a blob of 32-bit floats. `$tables` holds the objects the records refer to by
+index: `meshes`, `pipelines`, `uniform_sets`, `texture_sets`, `instance_buffers` (storage buffers) and
+`names` (the uniform names for model, normal matrix, previous model and the flags). The full layout is in
+the function's docblock in
+[`vio.stub.php`](https://github.com/phpolygon/php-vio/blob/main/vio.stub.php).
+
+Returns the number of records drawn. A malformed list throws a `ValueError` before anything is drawn.
+Call it between `vio_begin()` and `vio_end()`, and check `VIO_FEATURE_PACKED_SUBMIT` first.
+
+## Instance buffers
+
+```php
+VioInstanceBuffer|false vio_instance_buffer(VioContext $context, string $data, int $capacity = 0)
+bool vio_instance_buffer_update(VioInstanceBuffer $buffer, string $data, int $offset = 0)
+array vio_instance_buffer_info(VioInstanceBuffer $buffer)   // ['bytes', 'instances', 'native']
+void vio_draw_instanced_buffer(VioContext $context, VioMesh $mesh, VioInstanceBuffer $buffer,
+                               int $instanceCount, int $firstInstance = 0)
+```
+
+Instance data as `vio_draw_instanced()` takes it (64 bytes per instance, a 4×4 float matrix), uploaded once.
+`vio_draw_instanced()` sends the bytes on every call; a buffer does not. Use it for instances that do not
+change every frame. `$capacity` reserves room to append later.
+
+D3D11 and D3D12 keep the buffer in GPU memory; the other backends draw from a CPU copy with the same result
+(`'native' => false`). Update a buffer before the frame's first draw that reads the changed range: inside a
+frame D3D12 applies the copy before the whole frame. A buffer works only with the context that created it.
+
+```php
+if (function_exists('vio_instance_buffer')) {
+    $trees = vio_instance_buffer($ctx, pack('f*', ...$matrices));
+    vio_bind_pipeline($ctx, $instanced);
+    vio_draw_instanced_buffer($ctx, $mesh, $trees, $count);
+}
 ```
 
 ## vio_bundle

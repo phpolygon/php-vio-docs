@@ -252,6 +252,7 @@ sampler registers come from SPIR-V reflection – a whole shader in HLSL would h
 | `VIO_FEATURE_EXPLICIT_PRESENT` | 72 |
 | `VIO_FEATURE_MULTI_WINDOW` | 73 |
 | `VIO_FEATURE_TEXTURE_SRGB` | 75 |
+| `VIO_FEATURE_PACKED_SUBMIT` | 76 | `vio_submit_packed()` and instanced `vio_submit_batch()` records |
 
 Query support at runtime with [`vio_supports_feature()`](/api/backend#vio-supports-feature) and
 how a backend provides it (native or emulated) with [`vio_feature_info()`](/api/backend#vio-feature-info).

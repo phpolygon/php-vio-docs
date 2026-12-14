@@ -12,15 +12,30 @@ releases have none, and CI no longer builds or tests them. Building from source 
 
 ## 2.51.0
 
-- **context:** refuse a second live D3D11, D3D12, Vulkan or Metal context
-- **opengl,d3d11:** keep the graphics bindings across compute dispatches and storage draws
-- **opengl:** refuse a second live context too
-- **render3d:** vio_submit_packed native packed draw list and vio_uniform_set
-- **submit:** persistent instance buffers, D3D12 constant-slice reuse, submit profiling
-- **d3d12:** flag changed constant blocks instead of comparing them
-- **d3d12:** skip the pipeline state a draw's mesh layout already set
-- **opengl:** skip managed uniforms a program lacks in vio_submit_packed
-- **uniforms:** compare a uniform's bytes inline
+**Behaviour change**
+
+- **One context per GPU backend** – while a D3D11, D3D12, Vulkan, Metal or OpenGL context is alive,
+  another `vio_create()` for that backend returns `false` with a warning (before, it hung, crashed or drew
+  into the other context). Call `vio_destroy()` first, or use `vio_window()` for a further window.
+
+**Faster draw submission**
+
+- **Packed draw lists** – [`vio_submit_packed()`](/api/draw-submission#vio-submit-packed) draws a whole
+  list built with `pack()` in one call, with uniform values prepared once by
+  [`vio_uniform_set()`](/api/draw-submission#vio-uniform-set). Flag: `VIO_FEATURE_PACKED_SUBMIT`.
+- **Persistent instance buffers** – [`vio_instance_buffer()`](/api/draw-submission#instance-buffers) keeps
+  instance matrices on the GPU, so they are not sent again every frame (native on D3D11 and D3D12, a CPU
+  copy elsewhere).
+- `vio_submit_batch()` records honour `instance_count`, `instances` and `first_instance`; before, such a
+  record drew one instance.
+- D3D12 spends less CPU per draw: an unchanged constant block is reused, and a pipeline state that is
+  already set is not set again.
+
+**Fixes**
+
+- OpenGL: a draw after `vio_compute_dispatch()` uses the bound shader again instead of the built-in one, and
+  a vertex storage buffer stays bound.
+- D3D11: a storage buffer bound for the vertex stage reaches every following draw, not only the first.
 
 ## 2.50.4
 
