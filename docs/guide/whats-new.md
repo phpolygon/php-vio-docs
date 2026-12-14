@@ -1,6 +1,6 @@
 # What's New
 
-This documentation describes **php-vio v2.50.4** (2026-12-11). The full commit-level history is in
+This documentation describes **php-vio v2.51.0** (2026-12-14). The full commit-level history is in
 [`CHANGELOG.md`](https://github.com/phpolygon/php-vio/blob/main/CHANGELOG.md). Releases ship binaries for
 Linux x86_64/arm64, macOS arm64 and Windows x64 (ts + nts) on the
 [Releases](https://github.com/phpolygon/php-vio/releases) page.
@@ -9,6 +9,18 @@ Linux x86_64/arm64, macOS arm64 and Windows x64 (ts + nts) on the
 
 Intel Macs (macOS x86_64) are deprecated. v2.50.4 is the last release with a binary for them; later
 releases have none, and CI no longer builds or tests them. Building from source is untested and unsupported.
+
+## 2.51.0
+
+- **context:** refuse a second live D3D11, D3D12, Vulkan or Metal context
+- **opengl,d3d11:** keep the graphics bindings across compute dispatches and storage draws
+- **opengl:** refuse a second live context too
+- **render3d:** vio_submit_packed native packed draw list and vio_uniform_set
+- **submit:** persistent instance buffers, D3D12 constant-slice reuse, submit profiling
+- **d3d12:** flag changed constant blocks instead of comparing them
+- **d3d12:** skip the pipeline state a draw's mesh layout already set
+- **opengl:** skip managed uniforms a program lacks in vio_submit_packed
+- **uniforms:** compare a uniform's bytes inline
 
 ## 2.50.4
 
