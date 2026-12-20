@@ -22,7 +22,7 @@ releases have none, and CI no longer builds or tests them. Building from source 
 
 - [`vio_file_dialog()`](/api/desktop#vio-file-dialog) takes `'button_label'` for the text of the accept
   button (Windows, macOS, Linux FileChooser portal). Without it the system's own, localized text stays.
-  The macOS label is built but not covered by a test.
+  The macOS and Linux paths are built but not confirmed by a test run.
 - [`vio_platform_info()`](/api/desktop#vio-platform-info) reports it as `file_dialog_button_label`, so code
   that also runs on an older php-vio can ask first.
 
