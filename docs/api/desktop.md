@@ -67,6 +67,7 @@ every other entry is a `bool`.
 | `open_url`, `reveal_file` | [`vio_open_url()`](#vio-open-url), [`vio_reveal_file()`](#vio-reveal-file) |
 | `file_drop` | [`vio_on_drop()`](#vio-on-drop) receives drops from the OS |
 | `file_dialog`, `message_box` | [`vio_file_dialog()`](#vio-file-dialog), [`vio_message_box()`](#vio-message-box) |
+| `file_dialog_button_label` | The `button_label` option of [`vio_file_dialog()`](#vio-file-dialog) |
 | `menu_bar`, `popup_menu` | [`vio_menu_bar()`](#vio-menu-bar), [`vio_popup_menu()`](#vio-popup-menu) |
 | `notifications`, `progress`, `tray` | [`vio_notify()`](#vio-notify), [`vio_set_progress()`](#vio-set-progress), [`vio_tray()`](#vio-tray) |
 | `ime_preedit` | [`vio_on_preedit()`](/api/keyboard#vio-on-preedit) reports compositions |
@@ -98,6 +99,7 @@ cancels, `false` when the platform has no dialogs.
 | `mode` | string | `'open'` (default), `'save'` or `'folder'` |
 | `multiple` | bool | Several files / folders (`open`, `folder`) |
 | `title` | string | Dialog title |
+| `button_label` | string | Text of the accept button, shown literally (`&` and `_` are no shortcut markers). Empty or absent: the system's own, localized text |
 | `default_path` | string | A folder to start in, or for `save` a file name to propose |
 | `filters` | array | `[['name' => 'Images', 'extensions' => ['png', 'jpg']], …]` – bare extensions, no dot |
 
@@ -119,7 +121,8 @@ int|false vio_message_box(VioContext|VioWindow $context, string $title, string $
 ```
 
 Show a modal message box and return the index of the pressed button. Closing it with Escape picks
-the last button. `false` when the platform has none.
+the last button. `false` when the platform has none. On Windows the box uses the current, themed
+controls even when the PHP executable does not ask for them.
 
 | Option | Type | Description |
 |---|---|---|

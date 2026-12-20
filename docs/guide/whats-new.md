@@ -12,8 +12,19 @@ releases have none, and CI no longer builds or tests them. Building from source 
 
 ## 2.52.0
 
-- **window:** never cut the portal accept label inside a UTF-8 character
-- **window:** file dialog button label and themed message boxes
+**Behaviour change**
+
+- Windows: [`vio_message_box()`](/api/desktop#vio-message-box) now shows the current, themed controls,
+  also when the PHP executable does not ask for them (`php.exe` does not). A static build keeps what its
+  executable asks for.
+
+**File dialogs**
+
+- [`vio_file_dialog()`](/api/desktop#vio-file-dialog) takes `'button_label'` for the text of the accept
+  button (Windows, macOS, Linux FileChooser portal). Without it the system's own, localized text stays.
+  The macOS label is built but not covered by a test.
+- [`vio_platform_info()`](/api/desktop#vio-platform-info) reports it as `file_dialog_button_label`, so code
+  that also runs on an older php-vio can ask first.
 
 ## 2.51.1
 
