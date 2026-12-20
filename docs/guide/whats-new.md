@@ -12,8 +12,14 @@ releases have none, and CI no longer builds or tests them. Building from source 
 
 ## 2.52.1
 
-- **input:** release held keys and buttons when a native window loses focus
-- **win32:** never leave AltGr's fake left Control held
+**Stuck keys are fixed.** A held Ctrl or Cmd makes many apps treat every typed character as a shortcut, so
+typing seemed to stop.
+
+- Windows: after characters typed with AltGr (`[ ] { }` on many layouts), left Control no longer stays
+  pressed.
+- Win32, Cocoa, X11 and Wayland: when a window loses keyboard focus, every held key and mouse button is now
+  released (the key and mouse callbacks fire), as GLFW already did. Cocoa, X11 and Wayland have no behaviour
+  test for this yet.
 
 ## 2.52.0
 
