@@ -12,7 +12,13 @@ releases have none, and CI no longer builds or tests them. Building from source 
 
 ## 2.53.0
 
-- **shader-cache:** skip GLSL, HLSL and reflection translation on a warm start
+**A warm shader cache now skips the shader translation too.** With `vio_create(['shader_cache' => $dir])`,
+vio already reused the compiled shaders, but every start still translated the GLSL again. The results of
+GLSL → SPIR-V, SPIR-V → HLSL and the shader reflection are now stored in the cache directory as well. In a
+game on D3D12, 65 `vio_shader()` calls on a warm start went from about 7 s to about 0.2 s. The first,
+cold start takes as long as before. SPIR-V → GLSL (OpenGL), SPIR-V → MSL (Metal) and tessellation HLSL
+are still translated on every start. [`vio_shader_cache_stats()`](/api/backend#vio-shader-cache-stats)
+has a new `translations` counter.
 
 ## 2.52.3
 

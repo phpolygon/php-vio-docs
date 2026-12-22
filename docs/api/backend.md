@@ -251,7 +251,15 @@ array vio_shader_cache_stats()
 ```
 
 Counters of the on-disk shader / pipeline cache (`vio_create(['shader_cache' => $dir])`),
-cumulative for the process: `['dir' => ?string, 'hits' => int, 'misses' => int, 'stores' => int]`.
+cumulative for the process:
+`['dir' => ?string, 'hits' => int, 'misses' => int, 'stores' => int, 'translations' => int]`.
+
+`translations` (since 2.53.0) counts the translation steps that actually ran: GLSL → SPIR-V,
+SPIR-V → HLSL and shader reflection. The results of these steps are cached as `*.vtc` files, so on a warm
+start they do not run again. They are not part of `hits` / `misses` / `stores`. A few still run once per
+process without any shader of yours: the first `vio_backend_info()` probes the optional shader stages.
+SPIR-V → GLSL (OpenGL) and SPIR-V → MSL (Metal) are neither cached nor counted; tessellation HLSL is
+counted but not cached. vio does not delete old cache entries.
 
 The cache stores DXBC per HLSL stage on D3D11 / D3D12, program binaries on OpenGL ≥ 4.1, the
 `VkPipelineCache` on Vulkan and an `MTLBinaryArchive` per device and OS on Metal; a warm start skips
