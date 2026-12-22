@@ -12,7 +12,10 @@ releases have none, and CI no longer builds or tests them. Building from source 
 
 ## 2.52.3
 
-- **2d:** keep all four edges of a rounded-rect outline with a tiny radius
+**Rounded-rect outlines with a small radius are closed.** With a radius below half the line width (radius `0`
+included), [`vio_rounded_rect()`](/api/2d#vio-rounded-rect) with `'outline' => true` drew only parts of the
+frame: two edges at radius `0`. All four edges now have the full line width on every backend, and radius `0`
+gives a rectangle with square corners. Outlines with a larger radius are unchanged.
 
 ## 2.52.2
 
