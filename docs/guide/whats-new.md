@@ -1,6 +1,6 @@
 # What's New
 
-This documentation describes **php-vio v2.52.2** (2026-12-21). The full commit-level history is in
+This documentation describes **php-vio v2.52.3** (2026-12-22). The full commit-level history is in
 [`CHANGELOG.md`](https://github.com/phpolygon/php-vio/blob/main/CHANGELOG.md). Releases ship binaries for
 Linux x86_64/arm64, macOS arm64 and Windows x64 (ts + nts) on the
 [Releases](https://github.com/phpolygon/php-vio/releases) page.
@@ -9,6 +9,10 @@ Linux x86_64/arm64, macOS arm64 and Windows x64 (ts + nts) on the
 
 Intel Macs (macOS x86_64) are deprecated. v2.50.4 is the last release with a binary for them; later
 releases have none, and CI no longer builds or tests them. Building from source is untested and unsupported.
+
+## 2.52.3
+
+- **2d:** keep all four edges of a rounded-rect outline with a tiny radius
 
 ## 2.52.2
 
